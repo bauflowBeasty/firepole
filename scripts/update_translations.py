@@ -5,6 +5,7 @@ Usage: python scripts/update_translations.py
 
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +15,7 @@ LANGUAGES = ["es"]
 
 
 def lupdate() -> str:
-    return str(Path(sys.executable).parent / "pyside6-lupdate")
+    return str(Path(sysconfig.get_path("scripts")) / "pyside6-lupdate")
 
 
 def main() -> int:
