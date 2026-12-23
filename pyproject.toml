@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "firepole"
+dynamic = ["version"]
+description = "Portable Windows app to download videos and audio from YouTube, TikTok and other sites."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.15"
+dependencies = [
+    "PySide6>=6.12,<6.13",
+    "PySide6-Fluent-Widgets>=1.11,<1.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-qt",
+    "ruff",
+    "mypy",
+    "pyinstaller>=6.22",
+]
+
+[project.gui-scripts]
+firepole = "firepole.__main__:main"
+
+[tool.hatch.version]
+path = "src/firepole/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/firepole"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "D"]
+ignore = ["D100", "D104", "D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"scripts/**" = ["D"]
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["qfluentwidgets", "qfluentwidgets.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["firepole.views.*"]
+disallow_subclassing_any = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+qt_api = "pyside6"
+addopts = "-m 'not slow' --import-mode=importlib"
+pythonpath = ["."]
+markers = ["slow: builds the portable package (minutes)"]

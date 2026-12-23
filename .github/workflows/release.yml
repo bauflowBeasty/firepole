@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+      - run: pip install -e .[dev]
+      - name: Check the tag matches the app version
+        shell: bash
+        run: |
+          version=$(python -c "import firepole; print(firepole.__version__)")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
+      - run: python scripts/build_translations.py
+      - run: pytest
+      - run: python scripts/build.py
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Firepole-*-win64.zip
+          generate_release_notes: true
